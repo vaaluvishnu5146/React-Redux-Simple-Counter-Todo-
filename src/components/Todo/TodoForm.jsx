@@ -8,6 +8,8 @@ export default function TodoForm() {
 
   function handleSubmit(e) {
     if (e.type === "click" || e.key === "Enter") {
+      var task = taskRef.current.value.trim();
+      if (task.length === 0) return;
       dispatcher(
         save({ title: taskRef.current.value.trim(), isCompleted: false })
       );
