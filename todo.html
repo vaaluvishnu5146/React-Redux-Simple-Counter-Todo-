@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple To-Do List</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+      }
+
+      .container {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 450px;
+      }
+
+      h1 {
+        color: #333;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      .input-group {
+        display: flex;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      #taskInput {
+        flex-grow: 1;
+        border: none;
+        padding: 15px;
+        font-size: 1rem;
+        outline: none;
+        background-color: #f8f8f8;
+      }
+
+      #taskInput:focus {
+        background-color: #fff;
+      }
+
+      #addButton {
+        background-color: #5d5dff;
+        color: white;
+        border: none;
+        padding: 15px 20px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background-color 0.3s ease, transform 0.1s;
+      }
+
+      #addButton:hover {
+        background-color: #4a4acc;
+      }
+
+      #addButton:active {
+        transform: scale(0.98);
+      }
+
+      .todo-list {
+        list-style: none;
+        padding: 0;
+      }
+
+      .todo-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px;
+        background-color: #f9f9f9;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+      }
+
+      .todo-item.completed {
+        background-color: #e0f7fa;
+        text-decoration: line-through;
+        opacity: 0.6;
+      }
+
+      .todo-item-text {
+        flex-grow: 1;
+        margin-right: 15px;
+        cursor: pointer;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        user-select: none;
+      }
+
+      .delete-button {
+        background: none;
+        border: none;
+        color: #ff6b6b;
+        cursor: pointer;
+        font-size: 1.2rem;
+        opacity: 0.7;
+        transition: color 0.3s ease, opacity 0.3s;
+      }
+
+      .delete-button:hover {
+        color: #e63946;
+        opacity: 1;
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 500px) {
+        .container {
+          padding: 20px;
+          margin: 10px;
+        }
+        .input-group {
+          flex-direction: column;
+          border-radius: 15px;
+        }
+        #taskInput {
+          border-radius: 10px 10px 0 0;
+          padding: 12px;
+        }
+        #addButton {
+          border-radius: 0 0 10px 10px;
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>To-Do List</h1>
+
+      <div class="input-group">
+        <input
+          type="text"
+          id="taskInput"
+          placeholder="Add a new task..."
+          maxlength="100"
+        />
+        <button id="addButton">Add</button>
+      </div>
+
+      <ul class="todo-list" id="todoList">
+        <!-- Tasks will be injected here by JavaScript -->
+      </ul>
+    </div>
+
+    <script>
+      const taskInput = document.getElementById("taskInput");
+      const addButton = document.getElementById("addButton");
+      const todoList = document.getElementById("todoList");
+
+      // Function to load tasks from local storage
+      function loadTasks() {
+        const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.forEach((task) => addTaskToDOM(task.text, task.completed));
+      }
+
+      // Function to save tasks to local storage
+      function saveTasks() {
+        const tasks = [];
+        document.querySelectorAll(".todo-item").forEach((item) => {
+          tasks.push({
+            text: item.querySelector(".todo-item-text").textContent,
+            completed: item.classList.contains("completed"),
+          });
+        });
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+      }
+
+      // Function to add a task element to the DOM
+      function addTaskToDOM(text, isCompleted = false) {
+        const li = document.createElement("li");
+        li.classList.add("todo-item");
+        if (isCompleted) {
+          li.classList.add("completed");
+        }
+
+        const taskText = document.createElement("span");
+        taskText.classList.add("todo-item-text");
+        taskText.textContent = text;
+
+        // Toggle completion on text click
+        taskText.addEventListener("click", () => {
+          li.classList.toggle("completed");
+          saveTasks();
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.classList.add("delete-button");
+        deleteButton.innerHTML = "&#10005;"; // X icon
+
+        // Delete task on button click
+        deleteButton.addEventListener("click", () => {
+          li.remove();
+          saveTasks();
+        });
+
+        li.appendChild(taskText);
+        li.appendChild(deleteButton);
+        todoList.appendChild(li);
+      }
+
+      // Event listener for the Add button
+      function handleAddTask() {
+        const taskText = taskInput.value.trim();
+        if (taskText === "") {
+          // Using a non-alert visual feedback instead of alert()
+          taskInput.placeholder = "Task cannot be empty!";
+          taskInput.focus();
+          setTimeout(() => {
+            taskInput.placeholder = "Add a new task...";
+          }, 1500);
+          return;
+        }
+
+        addTaskToDOM(taskText);
+        saveTasks();
+        taskInput.value = "";
+        taskInput.focus();
+      }
+
+      addButton.addEventListener("click", handleAddTask);
+
+      // Allow adding task with Enter key
+      taskInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          handleAddTask();
+        }
+      });
+
+      // Load tasks when the page loads
+      document.addEventListener("DOMContentLoaded", loadTasks);
+    </script>
+  </body>
+</html>

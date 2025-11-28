@@ -1,0 +1,136 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+
+body {
+  font-family: "Inter", sans-serif;
+  background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 450px;
+}
+
+h1 {
+  color: #333;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.input-group {
+  display: flex;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#taskInput {
+  flex-grow: 1;
+  border: none;
+  padding: 15px;
+  font-size: 1rem;
+  outline: none;
+  background-color: #f8f8f8;
+}
+
+#taskInput:focus {
+  background-color: #fff;
+}
+
+#addButton {
+  background-color: #5d5dff;
+  color: white;
+  border: none;
+  padding: 15px 20px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.3s ease, transform 0.1s;
+}
+
+#addButton:hover {
+  background-color: #4a4acc;
+}
+
+#addButton:active {
+  transform: scale(0.98);
+}
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  background-color: #f9f9f9;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.todo-item.completed {
+  background-color: #e0f7fa;
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.todo-item-text {
+  flex-grow: 1;
+  margin-right: 15px;
+  cursor: pointer;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  user-select: none;
+}
+
+.delete-button {
+  background: none;
+  border: none;
+  color: #ff6b6b;
+  cursor: pointer;
+  font-size: 1.2rem;
+  opacity: 0.7;
+  transition: color 0.3s ease, opacity 0.3s;
+}
+
+.delete-button:hover {
+  color: #e63946;
+  opacity: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 500px) {
+  .container {
+    padding: 20px;
+    margin: 10px;
+  }
+  .input-group {
+    flex-direction: column;
+    border-radius: 15px;
+  }
+  #taskInput {
+    border-radius: 10px 10px 0 0;
+    padding: 12px;
+  }
+  #addButton {
+    border-radius: 0 0 10px 10px;
+    padding: 12px;
+  }
+}

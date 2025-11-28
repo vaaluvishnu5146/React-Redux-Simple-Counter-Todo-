@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React-Redux Counter</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load React -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Load Babel for JSX support -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Load React-Redux Bindings -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/redux/4.2.1/redux.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-redux/8.1.1/react-redux.min.js"></script>
+    <style>
+      /* Custom CSS for aesthetics */
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f7f9fb;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      // Access global variables provided by the CDNs
+      const { createStore } = Redux;
+      const { Provider, useSelector, useDispatch } = ReactRedux;
+
+      // ====================================================================
+      // 1. REDUX PRIMITIVES (Action Types, Action Creators, Reducer)
+      // This is the "classic" Redux setup, fulfilling your request manually.
+      // ====================================================================
+
+      // Action Types (Constants)
+      const INCREMENT = "counter/increment";
+      const DECREMENT = "counter/decrement";
+      const INCREMENT_BY_AMOUNT = "counter/incrementByAmount";
+
+      // Action Creators (Functions that return an action object)
+      const increment = () => ({
+        type: INCREMENT,
+      });
+
+      const decrement = () => ({
+        type: DECREMENT,
+      });
+
+      const incrementByAmount = (amount) => ({
+        type: INCREMENT_BY_AMOUNT,
+        payload: amount, // The data sent with the action
+      });
+
+      // Initial State
+      const initialState = {
+        count: 0,
+      };
+
+      // Reducer (Handles the state change logic)
+      // It takes the current state and an action, and returns a new state.
+      const counterReducer = (state = initialState, action) => {
+        switch (action.type) {
+          case INCREMENT:
+            return {
+              ...state, // Copy existing state
+              count: state.count + 1, // Update the count immutably
+            };
+          case DECREMENT:
+            return {
+              ...state,
+              count: state.count - 1,
+            };
+          case INCREMENT_BY_AMOUNT:
+            return {
+              ...state,
+              count: state.count + action.payload,
+            };
+          default:
+            return state;
+        }
+      };
+
+      // ====================================================================
+      // 2. STORE: Configuration
+      // ====================================================================
+
+      // Create the Redux store
+      const store = createStore(counterReducer);
+
+      // ====================================================================
+      // 3. REACT COMPONENT: The UI
+      // ====================================================================
+
+      const Counter = () => {
+        // Access the state using the useSelector hook
+        const count = useSelector((state) => state.count);
+
+        // Get the dispatch function using the useDispatch hook
+        const dispatch = useDispatch();
+
+        // User Action Handlers (dispatching action creators)
+        const handleIncrement = () => {
+          dispatch(increment());
+        };
+
+        const handleDecrement = () => {
+          dispatch(decrement());
+        };
+
+        const handleIncrementByFive = () => {
+          dispatch(incrementByAmount(5));
+        };
+
+        return (
+          <div className="p-8 w-full max-w-sm mx-auto bg-white rounded-xl shadow-2xl space-y-6 transform hover:scale-[1.02] transition duration-300">
+            <h1 className="text-3xl font-extrabold text-gray-800 text-center border-b pb-3 mb-4">
+              React-Redux Counter
+            </h1>
+
+            {/* State Display */}
+            <div className="flex justify-center items-center">
+              <div className="text-7xl font-mono p-4 w-40 h-40 flex items-center justify-center bg-indigo-100 text-indigo-700 rounded-full shadow-inner border-4 border-indigo-200">
+                {count}
+              </div>
+            </div>
+
+            {/* Control Buttons */}
+            <div className="space-y-4 pt-4">
+              {/* Increment/Decrement Row */}
+              <div className="flex justify-between space-x-4">
+                <button
+                  onClick={handleDecrement}
+                  className="flex-1 py-3 px-6 bg-red-500 text-white font-semibold rounded-lg shadow-md hover:bg-red-600 focus:outline-none focus:ring-4 focus:ring-red-300 transition duration-150 transform hover:scale-[1.05]"
+                  aria-label="Decrement value"
+                >
+                  Decrement (-)
+                </button>
+                <button
+                  onClick={handleIncrement}
+                  className="flex-1 py-3 px-6 bg-green-500 text-white font-semibold rounded-lg shadow-md hover:bg-green-600 focus:outline-none focus:ring-4 focus:ring-green-300 transition duration-150 transform hover:scale-[1.05]"
+                  aria-label="Increment value"
+                >
+                  Increment (+)
+                </button>
+              </div>
+
+              {/* Custom Increment Button */}
+              <button
+                onClick={handleIncrementByFive}
+                className="w-full py-3 px-6 bg-indigo-600 text-white font-semibold rounded-lg shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 transition duration-150 transform hover:scale-[1.02]"
+              >
+                Increment by 5 (With Payload)
+              </button>
+            </div>
+
+            <p className="text-xs text-center text-gray-400 pt-2 italic">
+              State managed by Redux Core.
+            </p>
+          </div>
+        );
+      };
+
+      // ====================================================================
+      // 4. APP COMPONENT: Sets up the React-Redux context
+      // ====================================================================
+
+      const App = () => {
+        return (
+          // The Provider component makes the Redux store available to any
+          // nested components that need to access it.
+          <Provider store={store}>
+            <div className="min-h-screen flex items-center justify-center p-4">
+              <Counter />
+            </div>
+          </Provider>
+        );
+      };
+
+      // Render the App
+      ReactDOM.render(<App />, document.getElementById("root"));
+    </script>
+  </body>
+</html>
